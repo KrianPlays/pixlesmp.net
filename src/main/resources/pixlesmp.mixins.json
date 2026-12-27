@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "net.pixlesmp.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "pixlesmp.refmap.json",
+  "client": ["EndCrystalRendererMixin", "GameRendererAccessor", "HeldItemRendererMixin"]
+}

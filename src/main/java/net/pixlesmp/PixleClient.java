@@ -31,6 +31,10 @@ public class PixleClient implements ClientModInitializer {
             }
         });
 
+        ClientTickEvents.END_CLIENT_TICK.register(Visuals::tick);
+        HudElementRegistry.addFirst(Identifier.of("pixlesmp", "filter"),
+                (context, tickCounter) -> Visuals.filter(context));
+
         HudElementRegistry.addLast(Identifier.of("pixlesmp", "hud"),
                 (context, tickCounter) -> Hud.render(context));
 

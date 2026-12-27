@@ -18,6 +18,13 @@ public class Config {
     public boolean clock = false;
     public boolean crystalOptimizer = false; // off until the player checks server rules
     public boolean rightSide = false;
+    public int hudScale = 75;      // percent
+    public int crystalSize = 100;  // percent
+    public int crystalSpin = 100;  // percent
+    public int totemSize = 100;    // percent
+    public int totemHeight = 0;
+    public int shader = 0;         // index into Visuals.SHADERS
+    public int filter = 0;         // index into Visuals.FILTERS
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("pixlesmp.json");
 

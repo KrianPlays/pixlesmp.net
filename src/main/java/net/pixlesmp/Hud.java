@@ -16,7 +16,7 @@ import java.util.ArrayDeque;
 final class Hud {
     private static final int WHITE = 0xFFFFFFFF;
     private static final int BACK = 0x90000000;
-    private static final int PRESSED = 0xC0FFFFFF;
+    private static final int PRESSED = 0xE0C084FC;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private static final ArrayDeque<Long> leftClicks = new ArrayDeque<>();
@@ -27,6 +27,9 @@ final class Hud {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.options.hudHidden) return;
         Config c = PixleClient.config;
+        float scale = c.hudScale / 100f;
+        context.getMatrices().pushMatrix();
+        context.getMatrices().scale(scale, scale);
         int y = 4;
 
         if (c.fps) y = line(context, mc, "FPS: " + mc.getCurrentFps(), y);
@@ -48,16 +51,19 @@ final class Hud {
         if (c.clock) y = line(context, mc, "Time: " + LocalTime.now().format(TIME), y);
         if (c.keystrokes) y = keystrokes(context, mc, y + 2);
         if (c.armor) armor(context, mc, y + 2);
+        context.getMatrices().popMatrix();
     }
 
     private static int left(DrawContext context, MinecraftClient mc, int width) {
-        return PixleClient.config.rightSide ? context.getScaledWindowWidth() - width - 4 : 4;
+        return PixleClient.config.rightSide
+                ? (int) (context.getScaledWindowWidth() * 100f / PixleClient.config.hudScale) - width - 4 : 4;
     }
 
     private static int line(DrawContext context, MinecraftClient mc, String text, int y) {
         int w = mc.textRenderer.getWidth(text) + 6;
         int x = left(context, mc, w);
-        context.fill(x, y, x + w, y + 12, BACK);
+        context.fillGradient(x, y, x + w, y + 12, 0xB03A1466, 0xB0000000);
+        context.fill(x, y, x + 1, y + 12, 0xFFA855F7);
         context.drawTextWithShadow(mc.textRenderer, text, x + 3, y + 2, WHITE);
         return y + 13;
     }
@@ -74,7 +80,7 @@ final class Hud {
     private static void key(DrawContext context, MinecraftClient mc, String label,
                             KeyBinding binding, int x, int y, int w) {
         boolean down = binding.isPressed();
-        context.fill(x, y, x + w, y + 20, down ? PRESSED : BACK);
+        context.fill(x, y, x + w, y + 20, down ? PRESSED : 0xA01A0B2E);
         int tx = x + (w - mc.textRenderer.getWidth(label)) / 2;
         context.drawText(mc.textRenderer, label, tx, y + 6, down ? 0xFF000000 : WHITE, false);
     }
