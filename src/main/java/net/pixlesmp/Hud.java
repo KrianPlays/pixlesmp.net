@@ -47,6 +47,8 @@ final class Hud {
                     + "  Crystals: " + count(mc, Items.END_CRYSTAL)
                     + "  Pearls: " + count(mc, Items.ENDER_PEARL)
                     + "  Gaps: " + count(mc, Items.GOLDEN_APPLE), y);
+            y = line(context, mc, "Anchors: " + count(mc, Items.RESPAWN_ANCHOR)
+                    + "  Glowstone: " + count(mc, Items.GLOWSTONE), y);
         }
         if (c.clock) y = line(context, mc, "Time: " + LocalTime.now().format(TIME), y);
         if (c.keystrokes) y = keystrokes(context, mc, y + 2);

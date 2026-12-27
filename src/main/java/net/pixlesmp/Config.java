@@ -23,8 +23,15 @@ public class Config {
     public int crystalSpin = 100;  // percent
     public int totemSize = 100;    // percent
     public int totemHeight = 0;
-    public int shader = 0;         // index into Visuals.SHADERS
-    public int filter = 0;         // index into Visuals.FILTERS
+    public boolean anchorOptimizer = false;
+    public boolean crosshair = false;
+    public String crosshairPixels = Crosshair.PLUS; // 11x11 grid of 0 and 1
+    public int crosshairColor = 0;
+    public int crosshairSize = 1;
+    public boolean customFov = false;
+    public int fov = 90;
+    public boolean fpsBoost = false;
+    public int[] savedVideo; // video settings from before the FPS boost
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("pixlesmp.json");
 

@@ -12,6 +12,15 @@ import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.RespawnAnchorBlock;
+import net.minecraft.item.Items;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import org.lwjgl.glfw.GLFW;
 
 public class PixleClient implements ClientModInitializer {
@@ -31,9 +40,33 @@ public class PixleClient implements ClientModInitializer {
             }
         });
 
-        ClientTickEvents.END_CLIENT_TICK.register(Visuals::tick);
-        HudElementRegistry.addFirst(Identifier.of("pixlesmp", "filter"),
-                (context, tickCounter) -> Visuals.filter(context));
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (context, tickCounter) -> {
+            if (config.crosshair && MinecraftClient.getInstance().options.getPerspective().isFirstPerson()) {
+                Crosshair.render(context);
+            } else {
+                vanilla.render(context, tickCounter);
+            }
+        });
+
+        // Anchor optimizer: hide a charged anchor as soon as you set it off.
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            BlockPos pos = hit.getBlockPos();
+            BlockState state = world.getBlockState(pos);
+            if (!config.anchorOptimizer || !world.isClient() || player.isSpectator()
+                    || hand != Hand.MAIN_HAND || !state.isOf(Blocks.RESPAWN_ANCHOR)
+                    || world.getRegistryKey() == World.NETHER) {
+                return ActionResult.PASS;
+            }
+            int charges = state.get(RespawnAnchorBlock.CHARGES);
+            boolean charging = charges < 4 && (player.getMainHandStack().isOf(Items.GLOWSTONE)
+                    || player.getOffHandStack().isOf(Items.GLOWSTONE));
+            boolean placing = player.shouldCancelInteraction()
+                    && (!player.getMainHandStack().isEmpty() || !player.getOffHandStack().isEmpty());
+            if (charges > 0 && !charging && !placing) {
+                MinecraftClient.getInstance().send(() -> world.setBlockState(pos, Blocks.AIR.getDefaultState()));
+            }
+            return ActionResult.PASS;
+        });
 
         HudElementRegistry.addLast(Identifier.of("pixlesmp", "hud"),
                 (context, tickCounter) -> Hud.render(context));
